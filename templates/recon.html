@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conciliacao - {{ module|upper }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+        .header { background: #1a56db; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 22px; }
+        .header a { color: white; opacity: 0.8; text-decoration: none; font-size: 14px; }
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .filters { margin-bottom: 16px; display: flex; gap: 8px; }
+        .filters a { padding: 6px 14px; background: white; border-radius: 6px; text-decoration: none; color: #333; font-size: 13px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .filters a.active, .filters a:hover { background: #1a56db; color: white; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        th { background: #f9fafb; text-align: left; padding: 12px 16px; font-size: 12px; color: #666; text-transform: uppercase; border-bottom: 1px solid #e5e7eb; }
+        td { padding: 10px 16px; border-bottom: 1px solid #f3f4f6; font-size: 14px; }
+        tr:hover { background: #f9fafb; }
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .badge.matched { background: #d1fae5; color: #065f46; }
+        .badge.partial { background: #fef3c7; color: #92400e; }
+        .badge.unmatched { background: #fee2e2; color: #991b1b; }
+        .score { font-weight: 600; }
+        a.detail { color: #1a56db; text-decoration: none; }
+        .empty { text-align: center; padding: 40px; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Conciliacao {{ module|upper }}</h1>
+        <a href="/">&larr; Voltar ao Dashboard</a>
+    </div>
+    <div class="container">
+        <div class="filters">
+            <a href="/recon/{{ module }}">Todos</a>
+            <a href="/recon/{{ module }}?status=MATCHED">Conciliados</a>
+            <a href="/recon/{{ module }}?status=PARTIAL">Parciais</a>
+            <a href="/recon/{{ module }}?status=UNMATCHED">Pendentes</a>
+        </div>
+        {% if items.is_empty() %}
+        <div class="empty">Nenhum resultado encontrado.</div>
+        {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Subledger ID</th>
+                    <th>GL Line ID</th>
+                    <th>Tipo Match</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Notas</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.subledger_id }}</td>
+                    <td>{% match item.gl_line_id %}{% when Some with (v) %}{{ v }}{% when None %}-{% endmatch %}</td>
+                    <td>{% match item.match_type %}{% when Some with (v) %}{{ v }}{% when None %}-{% endmatch %}</td>
+                    <td class="score">{{ item.score.unwrap_or(0) }}%</td>
+                    <td>
+                        <span class="badge {% if item.status == "MATCHED" %}matched{% elif item.status == "PARTIAL" %}partial{% else %}unmatched{% endif %}">
+                            {{ item.status }}
+                        </span>
+                    </td>
+                    <td>{% match item.notes %}{% when Some with (v) %}{{ v }}{% when None %}{% endmatch %}</td>
+                    <td><a class="detail" href="/recon/{{ item.module }}/{{ item.id }}">Detalhe</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+</body>
+</html>

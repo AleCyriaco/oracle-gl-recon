@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: gl_recon_db
+    environment:
+      POSTGRES_DB: gl_recon
+      POSTGRES_USER: recon
+      POSTGRES_PASSWORD: recon123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/postgres:/docker-entrypoint-initdb.d
+
+volumes:
+  pgdata:
