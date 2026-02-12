@@ -1,10 +1,10 @@
 use clap::{Parser, Subcommand};
-use oracle_gl_recon::{db, import, recon, web};
+use ledgermatch::{db, import, recon, web};
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "oracle-gl-recon")]
-#[command(about = "Conciliacao contabil Oracle R12 - AR/AP/CE vs GL")]
+#[command(name = "ledgermatch")]
+#[command(about = "Conciliacao contabil Oracle R12 - LedgerMatch")]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
